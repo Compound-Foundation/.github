@@ -3,8 +3,7 @@
 #
 # The scenario format cannot describe a pull request's commits, so no scenario
 # here shows that a member who authored or committed commits in someone else's
-# pull request can approve it. The scenario "the author cannot approve their own
-# pull request" checks that the author still cannot.
+# pull request can approve it.
 #
 # The format also does not treat the summary of a "Comment" review as a comment,
 # although policy-bot does on GitHub. The comment scenarios below stand in for
@@ -14,14 +13,6 @@ scenarios:
     author: alice
     org_memberships:
       alice: ["Compound-Foundation"]
-    expected: pending
-
-  - name: the author cannot approve their own pull request
-    author: alice
-    org_memberships:
-      alice: ["Compound-Foundation"]
-    reviews:
-      - { author: alice, state: approved }
     expected: pending
 
   - name: an approval from another organization member satisfies the policy
@@ -284,10 +275,24 @@ scenarios:
       - { author: mallory, body: "lgtm" }
     expected: pending
 
-  - name: the author cannot approve their own pull request by comment
+  - name: the author can approve their own pull request by comment
     author: alice
     org_memberships:
       alice: ["Compound-Foundation"]
     comments:
-      - { author: alice, body: "lgtm" }
+      - { author: alice, body: "👍" }
+    expected: approved
+
+  - name: an author comment that does not match the approval format does not approve
+    author: alice
+    org_memberships:
+      alice: ["Compound-Foundation"]
+    comments:
+      - { author: alice, body: "lgtm, merging after CI" }
+    expected: pending
+
+  - name: an author outside the organization cannot approve their own pull request
+    author: mallory
+    comments:
+      - { author: mallory, body: "lgtm" }
     expected: pending

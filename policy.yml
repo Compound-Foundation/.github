@@ -14,15 +14,17 @@ policy:
 
 approval_rules:
   - name: an organization member has approved
-    description: One approval from a Compound-Foundation member other than the author. A member who authored or committed commits in the pull request can approve it.
+    description: One approval from a Compound-Foundation member, including the author and members who authored or committed commits in the pull request.
     requires:
       count: 1
       organizations: ["Compound-Foundation"]
     options:
-      # A member who authored or committed commits in someone else's pull
-      # request, such as a rebase, a merge of the base branch or a fix, can
-      # approve it. The author cannot. Do not use allow_contributor: policy-bot
-      # counts the author as a contributor, so it also lets the author approve.
+      # The author can approve their own pull request. GitHub does not let an
+      # author submit an "Approve" review on their own pull request, so the
+      # author approves with an approval comment.
+      allow_author: true
+      # A member who authored or committed commits in the pull request, such as
+      # a rebase, a merge of the base branch or a fix, can approve it.
       allow_non_author_contributor: true
       methods:
         # A GitHub "Approve" review approves. A comment, or the summary of a
