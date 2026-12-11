@@ -5,6 +5,10 @@
 # here shows that a member who authored or committed commits in someone else's
 # pull request can approve it. The scenario "the author cannot approve their own
 # pull request" checks that the author still cannot.
+#
+# The format also does not treat the summary of a "Comment" review as a comment,
+# although policy-bot does on GitHub. The comment scenarios below stand in for
+# review summaries, which policy-bot matches with the same pattern.
 scenarios:
   - name: no reviews leaves the policy pending
     author: alice
@@ -37,10 +41,253 @@ scenarios:
       - { author: mallory, state: approved }
     expected: pending
 
-  - name: a comment review does not count as approval
+  - name: a comment review without an approving summary does not count as approval
     author: alice
     org_memberships:
       bob: ["Compound-Foundation"]
     reviews:
       - { author: bob, state: commented }
+    expected: pending
+
+  # Scenarios for comment_patterns in policy.yml: a comment approves when its
+  # first non-blank line is only an approval word or emoji. Later lines can
+  # hold any text.
+  - name: a comment that is only a thumbs-up approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍" }
+    expected: approved
+
+  - name: a thumbs-up with a skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏽" }
+    expected: approved
+
+  - name: a thumbs-up with the lightest skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏻" }
+    expected: approved
+
+  - name: a thumbs-up with the darkest skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏿" }
+    expected: approved
+
+  - name: a thumbs-up with a variation selector before the skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍\uFE0F🏽" }
+    expected: approved
+
+  - name: a thumbs-up with a variation selector after the skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏽\uFE0F" }
+    expected: approved
+
+  - name: a thumbs-up with an emoji variation selector approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍\uFE0F" }
+    expected: approved
+
+  - name: a no-break space before the approval word still approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\u00A0lgtm" }
+    expected: approved
+
+  - name: a no-break space after the approval word still approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "lgtm\u00A0" }
+    expected: approved
+
+  - name: a zero-width space before the approval word still approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\u200Bapproved" }
+    expected: approved
+
+  - name: "a comment that is only :+1: approves"
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: ":+1:" }
+    expected: approved
+
+  - name: a comment that is only lgtm approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "lgtm" }
+    expected: approved
+
+  - name: LGTM in capitals approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "LGTM" }
+    expected: approved
+
+  - name: a comment that is only Approved approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "Approved" }
+    expected: approved
+
+  - name: surrounding whitespace and newlines still approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\n  approved \n" }
+    expected: approved
+
+  - name: a thumbs-up inside other text does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "not 👍 yet" }
+    expected: pending
+
+  - name: ":+1: inside other text does not approve"
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "I'd :+1: this once the tests pass" }
+    expected: pending
+
+  - name: a thumbs-up followed by words does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍 LGTM" }
+    expected: pending
+
+  - name: two thumbs-up emoji do not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍👍" }
+    expected: pending
+
+  - name: an approval word on the first line with notes below approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "LGTM\n\nOne nit: rename the helper before merging." }
+    expected: approved
+
+  - name: an approval word on the first line with Windows line endings approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "approved \t\r\nThanks for the quick fix." }
+    expected: approved
+
+  - name: a thumbs-up on the first line with notes below approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍\nTwo small nits inline." }
+    expected: approved
+
+  - name: ":+1: on the first line with notes below approves"
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: ":+1:\nNits inline." }
+    expected: approved
+
+  - name: an approval word followed by a bare carriage return approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "lgtm\rThanks" }
+    expected: approved
+
+  - name: an approval word on a later line does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\nA few questions first.\nlgtm otherwise" }
+    expected: pending
+
+  - name: a quoted approval does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "> lgtm\n\nAgreed with carol, but I have not reviewed it." }
+    expected: pending
+
+  - name: approved inside a question does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "approved by bob?" }
+    expected: pending
+
+  - name: LGTM with punctuation does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "LGTM!" }
+    expected: pending
+
+  - name: an exact approval comment from outside the organization does not count
+    author: alice
+    org_memberships:
+      alice: ["Compound-Foundation"]
+    comments:
+      - { author: mallory, body: "lgtm" }
+    expected: pending
+
+  - name: the author cannot approve their own pull request by comment
+    author: alice
+    org_memberships:
+      alice: ["Compound-Foundation"]
+    comments:
+      - { author: alice, body: "lgtm" }
     expected: pending
