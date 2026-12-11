@@ -26,12 +26,13 @@ approval_rules:
       allow_non_author_contributor: true
       methods:
         # A GitHub "Approve" review approves. A comment, or the summary of a
-        # "Comment" review, approves when its first line is only 👍 (with or
-        # without a skin tone or emoji variation selector), :+1:, lgtm or
-        # approved, ignoring case and surrounding spaces, including Unicode
-        # spaces. Later lines can hold any text. Keep `comments: []`: without
-        # it policy-bot also counts any comment that merely contains 👍 or :+1:.
+        # "Comment" review, approves when its first non-blank line is only 👍
+        # (with or without a skin tone or emoji variation selector), :+1:,
+        # lgtm or approved, ignoring case and surrounding spaces, including
+        # Unicode and zero-width spaces. Later lines can hold any text. Keep
+        # `comments: []`: without it policy-bot also counts any comment that
+        # merely contains 👍 or :+1:.
         github_review: true
         comments: []
         comment_patterns:
-          - '(?i)\A[\s\p{Z}\x{200B}\x{FEFF}]*(👍\x{FE0F}?[\x{1F3FB}-\x{1F3FF}]?|:\+1:|lgtm|approved)[\t\p{Zs}\x{200B}\x{FEFF}]*\r?(\n|\z)'
+          - '(?i)\A[\s\p{Z}\x{200B}\x{FEFF}]*(👍\x{FE0F}?[\x{1F3FB}-\x{1F3FF}]?\x{FE0F}?|:\+1:|lgtm|approved)[\t\p{Zs}\x{200B}\x{FEFF}]*(\r|\n|\z)'

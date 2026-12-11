@@ -50,7 +50,8 @@ scenarios:
     expected: pending
 
   # Scenarios for comment_patterns in policy.yml: a comment approves when its
-  # first line is only an approval word or emoji. Later lines can hold any text.
+  # first non-blank line is only an approval word or emoji. Later lines can
+  # hold any text.
   - name: a comment that is only a thumbs-up approves
     author: alice
     org_memberships:
@@ -67,14 +68,36 @@ scenarios:
       - { author: bob, body: "👍🏽" }
     expected: approved
 
-  - name: thumbs-up with the lightest and darkest skin tones approve
+  - name: a thumbs-up with the lightest skin tone approves
     author: alice
     org_memberships:
       bob: ["Compound-Foundation"]
-      carol: ["Compound-Foundation"]
     comments:
       - { author: bob, body: "👍🏻" }
-      - { author: carol, body: "👍🏿" }
+    expected: approved
+
+  - name: a thumbs-up with the darkest skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏿" }
+    expected: approved
+
+  - name: a thumbs-up with a variation selector before the skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍\uFE0F🏽" }
+    expected: approved
+
+  - name: a thumbs-up with a variation selector after the skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏽\uFE0F" }
     expected: approved
 
   - name: a thumbs-up with an emoji variation selector approves
@@ -85,12 +108,28 @@ scenarios:
       - { author: bob, body: "👍\uFE0F" }
     expected: approved
 
+  - name: a no-break space before the approval word still approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\u00A0lgtm" }
+    expected: approved
+
   - name: a no-break space after the approval word still approves
     author: alice
     org_memberships:
       bob: ["Compound-Foundation"]
     comments:
-      - { author: bob, body: "\u00A0lgtm\u00A0" }
+      - { author: bob, body: "lgtm\u00A0" }
+    expected: approved
+
+  - name: a zero-width space before the approval word still approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\u200Bapproved" }
     expected: approved
 
   - name: "a comment that is only :+1: approves"
@@ -178,7 +217,31 @@ scenarios:
     org_memberships:
       bob: ["Compound-Foundation"]
     comments:
-      - { author: bob, body: "approved\r\nThanks for the quick fix." }
+      - { author: bob, body: "approved \t\r\nThanks for the quick fix." }
+    expected: approved
+
+  - name: a thumbs-up on the first line with notes below approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍\nTwo small nits inline." }
+    expected: approved
+
+  - name: ":+1: on the first line with notes below approves"
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: ":+1:\nNits inline." }
+    expected: approved
+
+  - name: an approval word followed by a bare carriage return approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "lgtm\rThanks" }
     expected: approved
 
   - name: an approval word on a later line does not approve
@@ -186,7 +249,7 @@ scenarios:
     org_memberships:
       bob: ["Compound-Foundation"]
     comments:
-      - { author: bob, body: "A few questions first.\nlgtm otherwise" }
+      - { author: bob, body: "\nA few questions first.\nlgtm otherwise" }
     expected: pending
 
   - name: a quoted approval does not approve
