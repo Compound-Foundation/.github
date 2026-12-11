@@ -1,5 +1,9 @@
 # Scenarios for `policy-bot test`. Each describes an open pull request and the
 # result policy.yml must produce for it.
+#
+# The scenario format cannot describe a pull request's commits, so no scenario
+# here shows that a member who pushed commits to someone else's pull request
+# can approve it. Add those scenarios once `policy-bot test` accepts commits.
 scenarios:
   - name: no reviews leaves the policy pending
     author: alice
