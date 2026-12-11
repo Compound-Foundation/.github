@@ -21,10 +21,13 @@ approval_rules:
     options:
       # The author can approve their own pull request. GitHub does not let an
       # author submit an "Approve" review on their own pull request, so the
-      # author approves with an approval comment.
+      # author approves with an approval comment or the summary of a "Comment"
+      # review, as the methods below describe.
       allow_author: true
       # A member who authored or committed commits in the pull request, such as
-      # a rebase, a merge of the base branch or a fix, can approve it.
+      # a rebase, a merge of the base branch or a fix, can approve it. Keep this
+      # option: allow_author does not cover other contributors, and no scenario
+      # can check it because the test format cannot describe commits.
       allow_non_author_contributor: true
       methods:
         # A GitHub "Approve" review approves. A comment, or the summary of a
