@@ -24,3 +24,13 @@ approval_rules:
       # approve it. The author cannot. Do not use allow_contributor: policy-bot
       # counts the author as a contributor, so it also lets the author approve.
       allow_non_author_contributor: true
+      methods:
+        # A GitHub "Approve" review approves. A comment, or the summary of a
+        # "Comment" review, approves only when its whole text is 👍 (with or
+        # without a skin tone), :+1:, lgtm or approved, ignoring case and
+        # surrounding whitespace. Keep `comments: []`: without it policy-bot
+        # also counts any comment that merely contains 👍 or :+1:.
+        github_review: true
+        comments: []
+        comment_patterns:
+          - '(?i)^\s*(👍[\x{1F3FB}-\x{1F3FF}]?|:\+1:|lgtm|approved)\s*$'

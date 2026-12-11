@@ -44,3 +44,117 @@ scenarios:
     reviews:
       - { author: bob, state: commented }
     expected: pending
+
+  # A comment approves only when its whole text, ignoring case and surrounding
+  # whitespace, is one of the approval words below.
+  - name: a comment that is only a thumbs-up approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍" }
+    expected: approved
+
+  - name: a thumbs-up with a skin tone approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍🏽" }
+    expected: approved
+
+  - name: "a comment that is only :+1: approves"
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: ":+1:" }
+    expected: approved
+
+  - name: a comment that is only lgtm approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "lgtm" }
+    expected: approved
+
+  - name: LGTM in capitals approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "LGTM" }
+    expected: approved
+
+  - name: a comment that is only Approved approves
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "Approved" }
+    expected: approved
+
+  - name: surrounding whitespace and newlines still approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "\n  approved \n" }
+    expected: approved
+
+  - name: a thumbs-up inside other text does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "not 👍 yet" }
+    expected: pending
+
+  - name: ":+1: inside other text does not approve"
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "I'd :+1: this once the tests pass" }
+    expected: pending
+
+  - name: a thumbs-up followed by words does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍 LGTM" }
+    expected: pending
+
+  - name: two thumbs-up emoji do not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "👍👍" }
+    expected: pending
+
+  - name: approved inside a question does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "approved by bob?" }
+    expected: pending
+
+  - name: LGTM with punctuation does not approve
+    author: alice
+    org_memberships:
+      bob: ["Compound-Foundation"]
+    comments:
+      - { author: bob, body: "LGTM!" }
+    expected: pending
+
+  - name: the author cannot approve their own pull request by comment
+    author: alice
+    org_memberships:
+      alice: ["Compound-Foundation"]
+    comments:
+      - { author: alice, body: "lgtm" }
+    expected: pending
