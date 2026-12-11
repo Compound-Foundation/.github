@@ -2,8 +2,9 @@
 # result policy.yml must produce for it.
 #
 # The scenario format cannot describe a pull request's commits, so no scenario
-# here shows that a member who pushed commits to someone else's pull request
-# can approve it. Add those scenarios once `policy-bot test` accepts commits.
+# here shows that a member who authored or committed commits in someone else's
+# pull request can approve it. The scenario "the author cannot approve their own
+# pull request" checks that the author still cannot.
 scenarios:
   - name: no reviews leaves the policy pending
     author: alice

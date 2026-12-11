@@ -14,13 +14,13 @@ policy:
 
 approval_rules:
   - name: an organization member has approved
-    description: One approval from a Compound-Foundation member other than the author. A member who pushed commits to the pull request can approve it.
+    description: One approval from a Compound-Foundation member other than the author. A member who authored or committed commits in the pull request can approve it.
     requires:
       count: 1
       organizations: ["Compound-Foundation"]
     options:
-      # A reviewer who rebases, merges the base branch or pushes a fix to
-      # someone else's pull request can still approve it. The author cannot.
-      # allow_contributor would also let the author approve, because policy-bot
-      # counts the author as a contributor.
+      # A member who authored or committed commits in someone else's pull
+      # request, such as a rebase, a merge of the base branch or a fix, can
+      # approve it. The author cannot. Do not use allow_contributor: policy-bot
+      # counts the author as a contributor, so it also lets the author approve.
       allow_non_author_contributor: true
